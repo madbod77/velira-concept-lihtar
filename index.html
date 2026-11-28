@@ -124,11 +124,12 @@
             <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
             <clipPath id="loafclip"><circle cx="619" cy="622" r="455"/></clipPath>
             <clipPath id="earclip"><path d="M236 846 C300 700 420 580 560 455 C680 380 820 330 950 298 C935 420 850 500 740 560 C600 640 420 700 236 846 Z"/></clipPath>
-            <radialGradient id="eargrad" gradientUnits="userSpaceOnUse" cx="593" cy="572" r="300"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".55" stop-color="#ff9a3c"/><stop offset=".8" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+            <radialGradient id="eargrad" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ffe2b8" stop-opacity=".82"/><stop offset=".45" stop-color="#ff9a3c" stop-opacity=".7"/><stop offset=".85" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
             <filter id="ear" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+            <radialGradient id="floodgrad"><stop offset="0" stop-color="#f7f6f3"/><stop offset=".72" stop-color="#f7f6f3"/><stop offset="1" stop-color="#f7f6f3" stop-opacity="0"/></radialGradient>
             <filter id="halo" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
           </defs>
-          <g clip-path="url(#loafclip)"><g class="sig__ear"><g clip-path="url(#earclip)"><ellipse cx="593" cy="572" rx="300" ry="300" fill="url(#eargrad)" filter="url(#ear)"/></g></g></g>
+          <g clip-path="url(#loafclip)"><g class="sig__ear"><g clip-path="url(#earclip)"><rect x="236" y="298" width="714" height="548" fill="url(#eargrad)" filter="url(#ear)"/></g></g></g>
           <path class="sig__line sig__line--shadow" transform="translate(1.5 1.5)" d="M240 842 C380 640 640 540 780 460 C860 415 920 370 950 300"/>
           <path class="sig__line sig__line--cut" d="M240 842 C380 640 640 540 780 460 C860 415 920 370 950 300"/>
           <g class="sig__blade">

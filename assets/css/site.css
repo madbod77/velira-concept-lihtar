@@ -60,7 +60,8 @@ a{color:inherit}
 
 /* 1. ВІТРИНА */
 .hero{position:relative;min-height:100svh;background:var(--night)}
-.motion-ok .hero{height:175svh}
+.motion-ok .hero{height:155svh}
+@media (min-width:900px){.motion-ok .hero{height:175svh}}
 .hero__pin{position:relative;min-height:100svh;display:grid;align-items:end;overflow:clip;background:var(--night)}
 .motion-ok .hero__pin{position:sticky;top:0;height:100svh}
 .hero__window{position:absolute;inset:0}
@@ -91,6 +92,7 @@ a{color:inherit}
 
 
 /* 1b. ЩО ВСЕРЕДИНІ — фільм, який гортається прокруткою */
+.motion-ok .film{margin-top:-30vh}
 .film{position:relative;background:#000;color:var(--paper);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30vh);mask-image:linear-gradient(to bottom,transparent 0,#000 30vh)}
 .film__sticky{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
 .film__media{position:absolute;inset:0;margin:0 auto;height:100%;aspect-ratio:9/16;max-width:100%}
@@ -111,7 +113,7 @@ a{color:inherit}
   .ch::before{content:"";position:absolute;inset:auto calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut));height:min(74svh,560px);background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.8) 42%,rgba(0,0,0,.84) 78%,rgba(0,0,0,0) 100%);z-index:-1;pointer-events:none}
 }
 @media (min-width:900px){
-  .ch{align-content:center;padding-bottom:0;max-width:24rem;margin-left:auto;margin-right:calc(50% + min(28.125svh,23vw) + 48px);text-align:right}
+  .ch{min-height:90svh;align-content:center;padding-bottom:0;max-width:24rem;margin-left:auto;margin-right:calc(50% + min(28.125svh,23vw) + 48px);text-align:right}
   .ch:nth-child(even){margin-left:calc(50% + min(28.125svh,23vw) + 48px);margin-right:0;text-align:left}
   .ch__txt{margin-left:auto}
   .ch:nth-child(even) .ch__txt{margin-left:0}
@@ -135,7 +137,7 @@ a{color:inherit}
 .sig__handle{fill:#3b2a1d}
 .sig__steel{fill:#cfcac1}
 .sig__edge{fill:#fbfaf7}
-.sig__flood{fill:var(--paper);opacity:0}
+.sig__flood{fill:url(#floodgrad);opacity:0}
 .sig__halo{fill:var(--lamp-soft);opacity:0}
 .sig__ear{opacity:0;mix-blend-mode:screen}
 .sig__blade{opacity:0}

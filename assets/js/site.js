@@ -152,9 +152,17 @@
   /* вітрина → надріз: камера йде крізь скло */
   // вітрина закріплена 75 svh: камера їде крізь скло, вікно росте до центру екрана й темніє в ніч фільму
   var heroTl = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } });
+  // ПК: масштаб рахується так, щоб збільшене вікно накрило весь екран (без жодного прямого краю), лампа — у центр
+  var win = $('.hero__window');
+  function heroGeo() {
+    var w = win.offsetWidth, hh = win.offsetHeight, l = win.offsetLeft, t = win.offsetTop;
+    var vw = window.innerWidth, vh = window.innerHeight, ox = l + w * 0.62, oy = t + hh * 0.22, tx = vw / 2 - ox;
+    var s = Math.max((vw / 2) / (w * 0.62), (vw / 2) / (w * 0.38), oy / (hh * 0.22), (vh - oy) / (hh * 0.78), 1) * 1.1;
+    return { s: s, tx: tx };
+  }
   heroTl.fromTo('.hero__frame', { scale: 1, x: 0, filter: 'brightness(1)' }, {
-      scale: isWide ? 2.4 : 1.6, ease: 'power1.in', duration: 1, transformOrigin: '62% 22%',
-      x: function () { if (!isWide) return 0; var r = $('.hero__window').getBoundingClientRect(); return window.innerWidth / 2 - (r.left + r.width / 2); },
+      scale: function () { return isWide ? heroGeo().s : 1.6; }, ease: 'power2.inOut', duration: 1, transformOrigin: '62% 22%',
+      x: function () { return isWide ? heroGeo().tx : 0; },
       filter: 'brightness(0.28)' }, 0)
     .to('.hero__copy', { y: -80, opacity: 0, ease: 'none', duration: 0.4 }, 0);
   gsap.fromTo('.film__media', { scale: 1.15 }, {
@@ -203,14 +211,14 @@
      .to('.sig__heat', { opacity: 0.45, duration: 0.1 }, 0.5)
      .to(steps[1], { opacity: 1, y: 0, duration: 0.04 }, 0.47)
      // світло тримається у вушку
-     .fromTo('.sig__ear', { opacity: 0, scaleY: 1, svgOrigin: CX + ' ' + CY }, { opacity: 1, duration: 0.06 }, 0.58)
+     .fromTo('.sig__ear', { opacity: 0, scaleY: 1, svgOrigin: CX + ' ' + CY }, { opacity: 0.85, duration: 0.06 }, 0.58)
      .to('.sig__ear', { scaleY: 1.8, duration: 0.2 }, 0.58)
      .to(steps[1], { opacity: 0, duration: 0.04 }, 0.66)
      // ранок розходиться колом з вушка
      .to('.sig__title', { opacity: 0, duration: 0.04 }, 0.79)
-     .fromTo('.sig__flood', { opacity: 0, scale: 0.2, svgOrigin: '600 560' }, { opacity: 1, duration: 0.03 }, 0.78)
-     .to('.sig__flood', { scale: floodMax, duration: 0.17, ease: 'power2.in' }, 0.78)
-     .fromTo('.sig__halo', { opacity: 0, scale: 0.3, svgOrigin: '600 560' }, { opacity: 0.85, duration: 0.03 }, 0.77)
+     .fromTo('.sig__flood', { opacity: 0, scale: 3, svgOrigin: '600 560' }, { opacity: 1, duration: 0.06, ease: 'power1.in' }, 0.785)
+     .to('.sig__flood', { scale: function () { return floodMax() * 1.45; }, duration: 0.165, ease: 'power2.in' }, 0.785)
+     .fromTo('.sig__halo', { opacity: 0, scale: 3.2, svgOrigin: '600 560' }, { opacity: 0.85, duration: 0.04 }, 0.775)
      .to('.sig__halo', { scale: function () { return floodMax() * 0.98; }, duration: 0.17, ease: 'power2.in' }, 0.78)
      .to('.sig__ear', { opacity: 0, duration: 0.08 }, 0.8)
      .to('.sig__heat', { opacity: 0, duration: 0.06 }, 0.8)
@@ -226,7 +234,7 @@
   });
 
   /* ---------- 3b. Полиця вечоріє: тло паперу → ніч, текст перефарбовується разом із тлом ---------- */
-  gsap.timeline({ scrollTrigger: { trigger: '.shelf', start: 'bottom 140%', end: 'bottom 60%', scrub: true } })
+  gsap.timeline({ scrollTrigger: { trigger: '.shelf', start: isWide ? 'bottom 100%' : 'bottom 140%', end: isWide ? 'bottom 30%' : 'bottom 60%', scrub: true } })
     .fromTo(['.shelf', '.reserve'], { '--s-bg': '#f7f6f3', '--r-bg': '#f7f6f3' }, { '--s-bg': '#6b4a2e', '--r-bg': '#6b4a2e', duration: 0.5, ease: 'none' }, 0)
     .to(['.shelf', '.reserve'], { '--s-bg': '#0e0d0c', '--r-bg': '#0e0d0c', duration: 0.5, ease: 'none' }, 0.5)
     .fromTo('.shelf', { '--s-fg': '#0e0d0c', '--s-fg2': '#55504a' }, { '--s-fg': '#f7f6f3', '--s-fg2': '#e3ddd3', duration: 0.02, ease: 'none' }, 0.39);
