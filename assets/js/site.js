@@ -72,16 +72,19 @@
   });
 
   /* ---------- Постійна кнопка «Відкласти» ---------- */
-  var dock = $('.dock'), heroEl = $('.hero'), sigEl = $('.sig'), resEl = $('.reserve'), shelfGrid = $('.shelf__grid'), shelfTitle = $('.shelf__title');
+  var dock = $('.dock'), heroEl = $('.hero'), sigEl = $('.sig'), resEl = $('.reserve'), shelfBox = $('.shelf');
   function dockCheck() {
     var h = window.innerHeight, hb = heroEl.getBoundingClientRect().bottom, rt = resEl.getBoundingClientRect().top;
     var sr = sigEl.getBoundingClientRect(), st = sigEl.offsetHeight - h, sp = st > 0 ? -sr.top / st : 0;
     var flood = motion && sp > 0.74 && sp < 1.02;            // у кадрах заливки ранком кнопки немає
     var phone = !window.matchMedia('(min-width: 900px)').matches;
     var pinned = sr.top <= 0 && sr.bottom >= h;               // телефон: капсула не закриває підписи надрізу
-    var g = shelfGrid.getBoundingClientRect(), tt = shelfTitle.getBoundingClientRect().top;
-    var onShelf = (g.top < h && g.bottom > 0) || (tt < h && tt > h * 0.4);   // і заголовок та картки полиці
-    dock.classList.toggle('is-on', hb < 0 && rt > h * 0.9 && !flood && !(phone && (pinned || onShelf)));
+    var low = phone && sr.bottom < h;                           // телефон: надріз скінчився — далі кнопка внизу, під великим пальцем
+    dock.classList.toggle('dock--low', low);
+    var on = hb < 0 && rt > h * 0.9 && !flood && !(phone && pinned);
+    dock.classList.toggle('is-on', on);
+    d.classList.toggle('dock-bar', on && low);                // унизу — суцільна панель кольору полиці (сутінки йдуть і по ній)
+    if (on && low) d.style.setProperty('--bar-bg', getComputedStyle(shelfBox).getPropertyValue('--s-bg').trim() || '#f7f6f3');
   }
   window.addEventListener('scroll', dockCheck, { passive: true }); window.addEventListener('resize', dockCheck); dockCheck();
 
@@ -173,7 +176,7 @@
       filter: 'brightness(0.28)' }, 0)
     .to('.hero__copy', { y: -80, opacity: 0, ease: 'none', duration: 0.4 }, 0);
   var filmSec = $('.film');
-  gsap.to(['.film__media .ai-tag', '.film__bar'], { opacity: 0, ease: 'none',
+  gsap.to('.film__bar', { opacity: 0, ease: 'none',
     scrollTrigger: { trigger: filmSec, start: function () { return 'bottom bottom+=' + Math.round(0.08 * Math.max(0, filmSec.offsetHeight - window.innerHeight)); },
       end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } });
   gsap.fromTo('.film__media', { scale: 1.15 }, {
@@ -225,7 +228,6 @@
      .fromTo('.sig__ear', { opacity: 0, scaleY: 1, svgOrigin: CX + ' ' + CY }, { opacity: 0.85, duration: 0.06 }, 0.58)
      .to('.sig__ear', { scaleY: 1.8, duration: 0.2 }, 0.58)
      .to(steps[1], { opacity: 0, duration: 0.04 }, 0.66)
-     .to('.ai-tag--stage', { opacity: 0, duration: 0.06 }, 0.74)
      // ранок розходиться колом з вушка
      .to('.sig__title', { opacity: 0, duration: 0.04 }, 0.79)
      .fromTo('.sig__flood', { opacity: 0, scale: 3, svgOrigin: '600 560' }, { opacity: 1, duration: 0.06, ease: 'power1.in' }, 0.785)
@@ -249,7 +251,7 @@
   // змішування в OKLCH (не sRGB): папір → глибокі теплі сутінки #2a1d14 → ніч, без каламутного коричневого посередині;
   // відрізок коротший на чверть. Текст перефарбовується, коли світлість тла ≈ 0,56 (обидва кольори тексту ≈ 4,3:1)
   var shelfEl = $('.shelf'), oklch = window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in oklch, #000 50%, #fff)');
-  var PAPER = '#f7f6f3', DUSK = '#2a1d14', NIGHT = '#0e0d0c', MID = 0.55, FLIP = 0.31;
+  var PAPER = '#f7f6f3', DUSK = '#2a1d14', NIGHT = '#0e0d0c', MID = isWide ? 0.4 : 0.55, FLIP = 0.31;   // ПК: сутінки доходять до #2a1d14 швидше, без сірого плато
   function dusk(p) {
     var c = p <= MID ? 'color-mix(in oklch, ' + DUSK + ' ' + (p / MID * 100).toFixed(2) + '%, ' + PAPER + ')'
                      : 'color-mix(in oklch, ' + NIGHT + ' ' + ((p - MID) / (1 - MID) * 100).toFixed(2) + '%, ' + DUSK + ')';
@@ -257,7 +259,7 @@
     var light = p >= FLIP;
     shelfEl.style.setProperty('--s-fg', light ? '#f7f6f3' : '#0e0d0c'); shelfEl.style.setProperty('--s-fg2', light ? '#e3ddd3' : '#55504a');
   }
-  var duskRange = { trigger: '.shelf', start: isWide ? 'bottom 95%' : 'bottom 135%', end: isWide ? 'bottom 42%' : 'bottom 75%' };
+  var duskRange = { trigger: '.shelf', start: isWide ? 'bottom 80%' : 'bottom 135%', end: isWide ? 'bottom 42%' : 'bottom 75%' };
   if (oklch) {
     var duskST = ScrollTrigger.create({ trigger: duskRange.trigger, start: duskRange.start, end: duskRange.end, onUpdate: function (st) { dusk(st.progress); }, onRefresh: function (st) { dusk(st.progress); } });
     dusk(duskST.progress);

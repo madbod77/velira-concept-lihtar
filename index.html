@@ -55,7 +55,6 @@
         <video class="hero__video" muted playsinline preload="auto" poster="assets/video/window-poster.webp" aria-label="Нічна пекарня в дощ: камера повільно наближається до вітрини з хлібом на полицях (відео згенеровано ШІ)">
           <source src="assets/video/window.mp4" type="video/mp4">
         </video>
-        <span class="ai-tag">відео згенеровано (ШІ)</span>
       </div>
     </div>
     <!-- Перший екран знає, котра година в пекарні (час Києва), і каже, що там відбувається саме зараз.
@@ -63,19 +62,14 @@
     <div class="hero__copy" data-phase="night">
       <p class="hero__now"><span class="hero__dot" aria-hidden="true"></span>зараз у пекарні</p>
       <p class="hero__clock"><time class="hero__time" datetime="03:00">03<span class="hero__colon">:</span>00</time></p>
-      <h1 id="hero-title" class="hero__title">
-        <span class="hero__kicker">Пекарня «Ліхтар»</span>
-        <span class="hero__line"><span class="wm"><span class="w">Тісто</span></span> <span class="wm"><span class="w">вже</span></span> <span class="wm"><span class="w">в&nbsp;печі.</span></span> <span class="wm"><span class="w">Відчиняємо</span></span> <span class="wm"><span class="w">о&nbsp;7:00.</span></span></span>
-      </h1>
-      <p class="hero__lead">Світло у вітрині горить з третьої ночі. Відкладіть хлібину зараз — до&nbsp;10:00 вона чекатиме теплою з вашим іменем.</p>
       <ol class="day" aria-label="Доба пекарні">
-        <li class="day__stop" data-m="180"><b>03:00</b><span>світло</span></li>
-        <li class="day__stop" data-m="280"><b>04:40</b><span>надріз</span></li>
-        <li class="day__stop" data-m="420"><b>07:00</b><span>двері</span></li>
-        <li class="day__stop" data-m="600"><b>10:00</b><span>відкладене</span></li>
-        <li class="day__stop" data-m="1140"><b>19:00</b><span>зачинено</span></li>
-        <li class="day__track" aria-hidden="true"><i class="day__fill"></i><i class="day__mark"></i><i class="day__now">зараз 03:00</i></li>
+        <li class="day__stop" data-m="180"><b>03:00</b><span>печемо</span></li>
+        <li class="day__stop" data-m="420"><b>07:00</b><span>відчиняємо</span></li>
+        <li class="day__stop day__stop--end" data-m="1140"><b>19:00</b><span>зачиняємо</span></li>
+        <li class="day__track" aria-hidden="true"><i class="day__fill"></i><i class="day__mark"></i></li>
       </ol>
+      <h1 id="hero-title" class="hero__title"><span class="hero__line"><span class="wm"><span class="w">Хліб</span></span> <span class="wm"><span class="w">уже</span></span> <span class="wm"><span class="w">в&nbsp;печі.</span></span></span></h1>
+      <p class="hero__lead">Відкладіть хлібину — чекатиме теплою до&nbsp;10:00.</p>
       <div class="hero__cta">
         <a class="btn btn--lamp hero__go" href="#vidklasty">Відкласти на ранок</a>
         <a class="btn btn--line" href="#polytsia">Що на полиці</a>
@@ -94,23 +88,24 @@
         } catch (e) { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
       }
       // [з хвилини, фаза, заголовок, підзаголовок, кнопка, година полиці, показати «умовно»]
+      var L = 'Відкладіть хлібину — чекатиме теплою до\u00a010:00.';
       var S = [
-        [180, 'night', 'Тісто вже в печі. Відчиняємо о 7:00.', 'Світло у вітрині горить з третьої ночі. Відкладіть хлібину зараз — до\u00a010:00 вона чекатиме теплою з вашим іменем.', 'Відкласти на ранок', 7, 0],
-        [420, 'morning', 'Двері відчинено. Хліб ще теплий.', 'Полиця повна з сьомої. Житній на заквасці розбирають до обіду — відкладіть свій і заберіть до\u00a010:00.', 'Відкласти хліб', 7, 0],
-        [600, 'day', 'Житнього лишилось 5.', 'Хліб на заквасці розбирають до обіду. Що ще є на полиці — видно тут, а не на дверях.', 'Відкласти на завтра', 12, 1],
-        [960, 'evening', 'Лишилось 3 багети й один білий.', 'Житній на сьогодні розібрали. Зачиняємо о 19:00 — відкладіть хлібину на завтра, заберете теплою до\u00a010:00.', 'Відкласти на завтра', 17, 1],
-        [1140, 'closed', 'Зачинено. Світло загориться о 03:00.', 'Тісто на ранок уже бродить. Відкладіть хлібину звечора — до\u00a010:00 вона чекатиме теплою з вашим іменем.', 'Відкласти на ранок', 7, 0]
+        [180, 'night', 'Хліб уже в печі.', L, 'Відкласти на ранок', 7, 0],
+        [420, 'morning', 'Хліб ще теплий.', L, 'Відкласти хліб', 7, 0],
+        [600, 'day', 'Житнього лишилось 5.', L, 'Відкласти на завтра', 12, 1],
+        [960, 'evening', 'Лишилось 4 хлібини.', L, 'Відкласти на завтра', 17, 1],
+        [1140, 'closed', 'Зачинено до 7:00.', L, 'Відкласти на ранок', 7, 0]
       ];
       function pick(t) { var s = S[4]; for (var i = 0; i < 4; i++) if (t >= S[i][0] && t < S[i + 1][0]) s = S[i]; return s; }
       var t = kyiv(), s = pick(t), hh = Math.floor(t / 60), mm = t % 60, pad = function (n) { return (n < 10 ? '0' : '') + n; };
       var time = copy.querySelector('.hero__time');
       time.innerHTML = pad(hh) + '<span class="hero__colon">:</span>' + pad(mm); time.setAttribute('datetime', pad(hh) + ':' + pad(mm));
       copy.setAttribute('data-phase', s[1]);
-      // кожне слово — у своїй масці (вхід слів знизу, як і було); «в», «о», «й», «3» їдуть разом з наступним словом
+      // кожне слово — у своїй масці (вхід слів знизу, як і було); «в», «о», «й», «до» і числа їдуть разом з наступним словом
       var words = [], src = s[2].split(' ');
       for (var j = 0; j < src.length; j++) {
         var w = src[j];
-        while (/^(в|о|й|3)$/.test(w) && j + 1 < src.length) w += '&nbsp;' + src[++j];
+        while (/^(в|о|й|до|\d+)$/.test(w) && j + 1 < src.length) w += '&nbsp;' + src[++j];
         words.push('<span class="wm"><span class="w">' + w + '</span></span>');
       }
       copy.querySelector('.hero__line').innerHTML = words.join(' ');
@@ -120,23 +115,20 @@
       document.documentElement.setAttribute('data-shelf', s[5]);
 
       // доба: зупинки, що вже настали, — світлі; лампою світиться лише мітка «зараз» (і підпис зупинки, коли до неї ±20 хв).
-      // мітка — між точками зупинок; 00:00–02:59 — ще зачинено
-      var day = copy.querySelector('.day'), stops = [].slice.call(day.querySelectorAll('.day__stop')), tag = day.querySelector('.day__now');
+      // мітка — між точками зупинок; 00:00–02:59 — ще зачинено. Годинник стоїть просто над шкалою — окремий підпис «зараз» не потрібен
+      var day = copy.querySelector('.day'), stops = [].slice.call(day.querySelectorAll('.day__stop')), last = stops.length - 1;
       var M = stops.map(function (x) { return +x.getAttribute('data-m'); });
       function place(n) {
-        var tt = n < 180 ? n + 1440 : n, k = 0, closed = tt >= 1140;
+        var tt = n < 180 ? n + 1440 : n, k = 0, closed = tt >= M[last];
         for (var i = 0; i < M.length; i++) if (tt >= M[i]) k = i;
         stops.forEach(function (x, i) {
           var d = Math.abs(((n - M[i]) % 1440 + 1440 + 720) % 1440 - 720);   // відстань по колу доби, хв
           x.classList.toggle('is-past', tt >= M[i]); x.classList.toggle('is-now', d <= 20);
         });
-        var xs = stops.map(function (x, i) { return i < 4 ? x.offsetLeft + 4 : x.offsetLeft + x.offsetWidth - 4; });
-        var px = closed ? xs[4] : xs[k] + (xs[k + 1] - xs[k]) * (tt - M[k]) / (M[k + 1] - M[k]);
+        var xs = stops.map(function (x, i) { return i < last ? x.offsetLeft + 4 : x.offsetLeft + x.offsetWidth - 4; });
+        var px = closed ? xs[last] : xs[k] + (xs[k + 1] - xs[k]) * (tt - M[k]) / (M[k + 1] - M[k]);
         day.style.setProperty('--p', px.toFixed(1) + 'px');
         day.classList.toggle('is-closed', closed);
-        tag.textContent = 'зараз ' + pad(Math.floor(n / 60)) + ':' + pad(n % 60);
-        var tw = tag.offsetWidth, dw = day.offsetWidth;
-        tag.style.left = Math.max(0, Math.min(dw - tw, px - tw / 2)).toFixed(1) + 'px';
       }
       place(t);
       addEventListener('resize', function () { place(kyiv()); });
@@ -154,7 +146,6 @@
     <div class="film__sticky">
       <div class="film__media">
         <video class="film__video" muted playsinline preload="none" poster="assets/video/film-poster.webp" data-src="assets/video/film.mp4" data-src-mobile="assets/video/film-mobile.mp4" aria-label="Хлібина на чорному тлі розкладається на шари — скоринка з вушком, скибки м'якушки, борошно, вода, сіль, закваска — і збирається назад (відео згенеровано ШІ)"></video>
-        <span class="ai-tag">відео згенеровано (ШІ)</span>
       </div>
       <div class="film__bar" aria-hidden="true"><span class="film__bar-fill"></span></div>
     </div>
@@ -216,7 +207,6 @@
           <circle class="sig__halo" cx="600" cy="560" r="72" filter="url(#halo)"/>
           <circle class="sig__flood" cx="600" cy="560" r="60" filter="url(#soft)"/>
         </svg>
-        <span class="ai-tag ai-tag--stage">фото згенеровано (ШІ)</span>
       </div>
       <ol class="sig__steps">
         <li class="sig__step" data-step="1"><b>04:40</b><span>Надріз. Одна дуга лезом — однакова на кожній хлібині. Це наш підпис і наш знак.</span></li>
@@ -285,7 +275,6 @@
           <video class="reserve__video" muted playsinline loop preload="none" poster="assets/video/loaf-poster.webp" aria-label="Хлібина з вушком на дошці, від скоринки йде пара, позаду лампа (відео згенеровано ШІ)">
             <source src="assets/video/loaf.mp4" type="video/mp4">
           </video>
-          <span class="ai-tag">відео згенеровано (ШІ)</span>
         </div>
         <div class="reserve__copy">
           <h2 id="reserve-title" class="reserve__title">Відкласти до 10:00</h2>

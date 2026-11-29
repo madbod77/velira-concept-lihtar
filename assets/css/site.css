@@ -44,7 +44,6 @@ a{color:inherit}
 .btn--ink:hover{background:var(--char)}
 .btn--sm{min-height:44px;padding:0 18px;font-size:17px}
 
-.ai-tag{position:absolute;right:12px;bottom:12px;z-index:3;padding:5px 9px;border-radius:8px;background:rgba(14,13,12,.72);color:var(--moon);font:700 13px/1.1 var(--disp);letter-spacing:.04em;text-transform:uppercase}
 
 /* шапка */
 .top{position:absolute;inset:0 0 auto;z-index:20;overflow:clip}
@@ -76,15 +75,15 @@ a{color:inherit}
 .hero__time{font:inherit;color:inherit}
 .motion-ok .hero__colon{animation:tick 2s steps(1) infinite}
 .motion-ok .hero__dot{animation:glow 2.4s ease-in-out infinite}
-@keyframes tick{50%{opacity:.22}}
+@keyframes tick{50%{color:rgba(244,240,232,.35)}}
 @keyframes glow{50%{opacity:.4;box-shadow:0 0 4px 0 rgba(255,154,60,.3)}}
 .hero__cond{margin:-6px 0 0;font-size:14px;color:var(--moon)}
 /* доба пекарні: п'ять зупинок, мітка «зараз» іде між ними */
-.day{--p:0%;position:relative;list-style:none;margin:26px 0 2px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;max-width:600px}
+.day{--p:0%;position:relative;list-style:none;margin:14px 0 6px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;max-width:520px}
 .day__stop{position:relative;display:grid;gap:4px;align-content:start;padding-top:22px;min-width:0}
-.day__stop:nth-child(5){justify-items:end;text-align:right;padding-left:12px}
+.day__stop--end{justify-items:end;text-align:right;padding-left:12px}
 .day__stop::before{content:"";position:absolute;left:0;top:3px;width:8px;height:8px;border-radius:50%;background:var(--night);border:2px solid rgba(247,246,243,.38);box-sizing:border-box}
-.day__stop:nth-child(5)::before{left:auto;right:0}
+.day__stop--end::before{left:auto;right:0}
 .day__stop b{font:800 17px/1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--moon)}
 .day__stop span{font-size:14px;line-height:1.25;color:var(--moon)}
 .day__stop.is-past b{color:var(--paper)}
@@ -95,11 +94,8 @@ a{color:inherit}
 .day__fill{position:absolute;left:0;top:0;bottom:0;width:var(--p);background:linear-gradient(90deg,rgba(255,154,60,.35),var(--lamp))}
 .day__mark{position:absolute;top:50%;left:var(--p);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 4px rgba(255,154,60,.2),0 0 20px 4px rgba(255,154,60,.5);z-index:1}
 .day.is-closed .day__mark{background:var(--moon);box-shadow:0 0 0 4px rgba(201,196,188,.16)}
-.day__now{position:absolute;left:0;bottom:12px;font:700 12px/1 var(--disp);font-style:normal;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--lamp);text-shadow:0 1px 8px rgba(0,0,0,.6)}
-.day.is-closed .day__now{color:var(--moon)}
 .hero__title{margin:0;display:grid;gap:8px;text-wrap:balance}
-.hero__kicker{font:700 18px/1 var(--disp);letter-spacing:.09em;text-transform:uppercase;color:rgba(247,246,243,.92);text-shadow:0 1px 12px rgba(14,13,12,.8)}
-.hero__line{font:800 clamp(40px,11vw,60px)/.95 var(--disp);text-transform:uppercase;letter-spacing:.005em}
+.hero__line{font:800 clamp(44px,12.5vw,68px)/.95 var(--disp);text-transform:uppercase;letter-spacing:.005em}
 .hero__line .wm{display:inline-block;overflow:clip;padding-block:.06em;margin-block:-.06em;vertical-align:bottom}
 .hero__line .w{display:inline-block}
 .hero__lead{margin:4px 0 0;max-width:34ch;color:var(--paper-2);font-size:18px;text-wrap:pretty}
@@ -112,7 +108,7 @@ a{color:inherit}
   .hero__frame::after{background:linear-gradient(180deg,rgba(14,13,12,0) 70%,rgba(14,13,12,.35) 100%)}
   .hero__copy{grid-column:7 / span 6;padding:84px 0 0}
   .hero__clock{font-size:clamp(150px,17vw,300px)}
-  .hero__line{font-size:clamp(48px,4.6vw,82px)}
+  .hero__line{font-size:clamp(56px,5.6vw,104px)}
   .hero__lead{font-size:20px}
   .day__stop b{font-size:19px}
   .day__stop span{font-size:15px}
@@ -126,7 +122,7 @@ a{color:inherit}
 @media (max-width:899px) and (max-height:740px){
   .hero__copy{gap:10px}
   .hero__clock{font-size:clamp(64px,22vw,96px)}
-  .hero__line{font-size:clamp(34px,9.6vw,46px)}
+  .hero__line{font-size:clamp(38px,11vw,52px)}
   .hero__lead{font-size:16px;line-height:1.45}
   .hero__cta .btn{min-height:48px}
 }
@@ -134,11 +130,12 @@ a{color:inherit}
 
 /* 1b. ЩО ВСЕРЕДИНІ — фільм, який гортається прокруткою */
 .motion-ok .film{margin-top:-30vh}
-.film{position:relative;background:#000;color:var(--paper);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30vh);mask-image:linear-gradient(to bottom,transparent 0,#000 30vh)}
-.film__sticky{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
+/* фільм і «Підпис пекаря» — один чорний #000, як у самих кадрах MAGI-2: без шва між відео, фільмом і надрізом */
+.film,.sig{--night:#000}
+.film{position:relative;background:var(--night);color:var(--paper);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30vh);mask-image:linear-gradient(to bottom,transparent 0,#000 30vh)}
+.film__sticky{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--night)}
 .film__media{position:absolute;inset:0;margin:0 auto;height:100%;aspect-ratio:9/16;max-width:100%}
 .film__video{width:100%;height:100%;object-fit:cover;background:#000}
-.film__media .ai-tag{bottom:16px}
 .film__bar{position:absolute;left:var(--gut);right:var(--gut-r);bottom:max(10px,env(safe-area-inset-bottom,0px));height:2px;background:rgba(247,246,243,.14);border-radius:2px;overflow:hidden}
 .film__bar-fill{display:block;height:100%;width:100%;background:var(--lamp);transform-origin:0 50%;transform:scaleX(0)}
 .film__chapters{position:relative;z-index:2;margin-top:-100svh;padding:0 var(--gut-r) 0 var(--gut)}
@@ -182,7 +179,6 @@ a{color:inherit}
 .sig__halo{fill:var(--lamp-soft);opacity:0}
 .sig__ear{opacity:0;mix-blend-mode:screen}
 .sig__blade{opacity:0}
-.ai-tag--stage{right:0;bottom:-6px}
 .sig__steps{list-style:none;margin:0;padding:0;position:relative;z-index:5;width:min(100%,560px);min-height:96px;display:grid}
 .sig__step{grid-area:1/1;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:baseline}
 .sig__step b{font:800 34px/1 var(--disp);color:var(--lamp);font-variant-numeric:tabular-nums}
@@ -315,5 +311,15 @@ html:not(.motion-ok) .sig__step{grid-area:auto}
 .dock{top:max(14px,calc(env(safe-area-inset-top,0px) + 8px));right:max(16px,env(safe-area-inset-right,0px));min-height:44px;padding:0 18px;font-size:17px}
 .dock__long{display:none}.dock__short{display:inline}
 @media (min-width:900px){.dock{top:14px;right:max(20px,env(safe-area-inset-right,0px))}}
+/* телефон: після надрізу (полиця й далі) кнопка переходить униз, у зону великого пальця; угорі — лише поки йдуть фільм і надріз */
+@media (max-width:899px){
+  .dock.dock--low{top:auto;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  /* полиця: капсула в суцільній нижній панелі 56 px кольору розділу — ціни й заголовок не просвічують крізь неї, вміст прокручується під нею */
+  body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:29;height:calc(56px + env(safe-area-inset-bottom,0px));background:var(--bar-bg,var(--paper));border-top:1px solid rgba(128,124,118,.28);opacity:0;visibility:hidden;transition:opacity .18s cubic-bezier(.4,0,.2,1),visibility 0s linear .18s}
+  html.dock-bar body::after{opacity:1;visibility:visible;transition:opacity .18s cubic-bezier(.4,0,.2,1),visibility 0s}
+  .shelf{padding-bottom:max(120px,calc(64px + env(safe-area-inset-bottom,0px)))}
+}
 @media (max-width:359px){ .hero__cta{flex-wrap:wrap} }
-@media (max-width:359px){ .day__stop span{display:none} .day__stop.is-now span{display:block} }
+@media (min-width:1024px){ .day,.hero__title{max-width:640px} .hero__title{margin-top:56px} }
+/* невисокий ПК (ноутбук 1280×720): та сама пауза між групами, але менший годинник — блок уміщається в екран і не заходить під логотип */
+@media (min-width:1024px) and (max-height:820px){ .hero__copy{padding-top:72px} .hero__clock{font-size:min(17vw,25svh)} .hero__title{margin-top:32px} }
