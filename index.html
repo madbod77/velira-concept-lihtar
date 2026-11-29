@@ -58,19 +58,95 @@
         <span class="ai-tag">відео згенеровано (ШІ)</span>
       </div>
     </div>
-    <div class="hero__copy">
-      <p class="hero__clock" aria-hidden="true"><span class="hero__time">03:00</span></p>
-      <p class="hero__clockcap">о третій ночі світло у вітрині вже горить</p>
+    <!-- Перший екран знає, котра година в пекарні (час Києва), і каже, що там відбувається саме зараз.
+         Без JS — сцена о 03:00. Залишки в денних станах — з тих самих умовних даних полиці. -->
+    <div class="hero__copy" data-phase="night">
+      <p class="hero__now"><span class="hero__dot" aria-hidden="true"></span>зараз у пекарні</p>
+      <p class="hero__clock"><time class="hero__time" datetime="03:00">03<span class="hero__colon">:</span>00</time></p>
       <h1 id="hero-title" class="hero__title">
         <span class="hero__kicker">Пекарня «Ліхтар»</span>
-        <span class="hero__line"><span class="wm"><span class="w">Печемо</span></span> <span class="wm"><span class="w">вночі.</span></span> <span class="wm"><span class="w">О&nbsp;7:00</span></span> <span class="wm"><span class="w">полиця</span></span> <span class="wm"><span class="w">повна.</span></span></span>
+        <span class="hero__line"><span class="wm"><span class="w">Тісто</span></span> <span class="wm"><span class="w">вже</span></span> <span class="wm"><span class="w">в&nbsp;печі.</span></span> <span class="wm"><span class="w">Відчиняємо</span></span> <span class="wm"><span class="w">о&nbsp;7:00.</span></span></span>
       </h1>
-      <p class="hero__lead">Хліб на заквасці розбирають до обіду. Відкладіть хлібину звечора — заберете теплою до 10:00.</p>
+      <p class="hero__lead">Світло у вітрині горить з третьої ночі. Відкладіть хлібину зараз — до&nbsp;10:00 вона чекатиме теплою з вашим іменем.</p>
+      <ol class="day" aria-label="Доба пекарні">
+        <li class="day__stop" data-m="180"><b>03:00</b><span>світло</span></li>
+        <li class="day__stop" data-m="280"><b>04:40</b><span>надріз</span></li>
+        <li class="day__stop" data-m="420"><b>07:00</b><span>двері</span></li>
+        <li class="day__stop" data-m="600"><b>10:00</b><span>відкладене</span></li>
+        <li class="day__stop" data-m="1140"><b>19:00</b><span>зачинено</span></li>
+        <li class="day__track" aria-hidden="true"><i class="day__fill"></i><i class="day__mark"></i><i class="day__now">зараз 03:00</i></li>
+      </ol>
       <div class="hero__cta">
-        <a class="btn btn--lamp" href="#vidklasty">Відкласти хліб</a>
+        <a class="btn btn--lamp hero__go" href="#vidklasty">Відкласти на ранок</a>
         <a class="btn btn--line" href="#polytsia">Що на полиці</a>
       </div>
+      <p class="hero__cond" hidden>Залишки в концепті умовні.</p>
     </div>
+    <script>
+    /* Стан першого екрана за годиною Києва — до першого малювання, щоб текст не підмінявся на очах */
+    (function () {
+      var copy = document.querySelector('.hero__copy'); if (!copy) return;
+      function kyiv() {
+        try {
+          var p = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+          var h = 0, m = 0; p.forEach(function (x) { if (x.type === 'hour') h = +x.value; if (x.type === 'minute') m = +x.value; });
+          return h * 60 + m;
+        } catch (e) { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+      }
+      // [з хвилини, фаза, заголовок, підзаголовок, кнопка, година полиці, показати «умовно»]
+      var S = [
+        [180, 'night', 'Тісто вже в печі. Відчиняємо о 7:00.', 'Світло у вітрині горить з третьої ночі. Відкладіть хлібину зараз — до\u00a010:00 вона чекатиме теплою з вашим іменем.', 'Відкласти на ранок', 7, 0],
+        [420, 'morning', 'Двері відчинено. Хліб ще теплий.', 'Полиця повна з сьомої. Житній на заквасці розбирають до обіду — відкладіть свій і заберіть до\u00a010:00.', 'Відкласти хліб', 7, 0],
+        [600, 'day', 'Житнього лишилось 5.', 'Хліб на заквасці розбирають до обіду. Що ще є на полиці — видно тут, а не на дверях.', 'Відкласти на завтра', 12, 1],
+        [960, 'evening', 'Лишилось 3 багети й один білий.', 'Житній на сьогодні розібрали. Зачиняємо о 19:00 — відкладіть хлібину на завтра, заберете теплою до\u00a010:00.', 'Відкласти на завтра', 17, 1],
+        [1140, 'closed', 'Зачинено. Світло загориться о 03:00.', 'Тісто на ранок уже бродить. Відкладіть хлібину звечора — до\u00a010:00 вона чекатиме теплою з вашим іменем.', 'Відкласти на ранок', 7, 0]
+      ];
+      function pick(t) { var s = S[4]; for (var i = 0; i < 4; i++) if (t >= S[i][0] && t < S[i + 1][0]) s = S[i]; return s; }
+      var t = kyiv(), s = pick(t), hh = Math.floor(t / 60), mm = t % 60, pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var time = copy.querySelector('.hero__time');
+      time.innerHTML = pad(hh) + '<span class="hero__colon">:</span>' + pad(mm); time.setAttribute('datetime', pad(hh) + ':' + pad(mm));
+      copy.setAttribute('data-phase', s[1]);
+      // кожне слово — у своїй масці (вхід слів знизу, як і було); «в», «о», «й», «3» їдуть разом з наступним словом
+      var words = [], src = s[2].split(' ');
+      for (var j = 0; j < src.length; j++) {
+        var w = src[j];
+        while (/^(в|о|й|3)$/.test(w) && j + 1 < src.length) w += '&nbsp;' + src[++j];
+        words.push('<span class="wm"><span class="w">' + w + '</span></span>');
+      }
+      copy.querySelector('.hero__line').innerHTML = words.join(' ');
+      copy.querySelector('.hero__lead').textContent = s[3];
+      copy.querySelector('.hero__go').textContent = s[4];
+      copy.querySelector('.hero__cond').hidden = !s[6];
+      document.documentElement.setAttribute('data-shelf', s[5]);
+
+      // доба: зупинки, що вже настали, — світлі; лампою світиться лише мітка «зараз» (і підпис зупинки, коли до неї ±20 хв).
+      // мітка — між точками зупинок; 00:00–02:59 — ще зачинено
+      var day = copy.querySelector('.day'), stops = [].slice.call(day.querySelectorAll('.day__stop')), tag = day.querySelector('.day__now');
+      var M = stops.map(function (x) { return +x.getAttribute('data-m'); });
+      function place(n) {
+        var tt = n < 180 ? n + 1440 : n, k = 0, closed = tt >= 1140;
+        for (var i = 0; i < M.length; i++) if (tt >= M[i]) k = i;
+        stops.forEach(function (x, i) {
+          var d = Math.abs(((n - M[i]) % 1440 + 1440 + 720) % 1440 - 720);   // відстань по колу доби, хв
+          x.classList.toggle('is-past', tt >= M[i]); x.classList.toggle('is-now', d <= 20);
+        });
+        var xs = stops.map(function (x, i) { return i < 4 ? x.offsetLeft + 4 : x.offsetLeft + x.offsetWidth - 4; });
+        var px = closed ? xs[4] : xs[k] + (xs[k + 1] - xs[k]) * (tt - M[k]) / (M[k + 1] - M[k]);
+        day.style.setProperty('--p', px.toFixed(1) + 'px');
+        day.classList.toggle('is-closed', closed);
+        tag.textContent = 'зараз ' + pad(Math.floor(n / 60)) + ':' + pad(n % 60);
+        var tw = tag.offsetWidth, dw = day.offsetWidth;
+        tag.style.left = Math.max(0, Math.min(dw - tw, px - tw / 2)).toFixed(1) + 'px';
+      }
+      place(t);
+      addEventListener('resize', function () { place(kyiv()); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(kyiv()); });
+      setInterval(function () {
+        var n = kyiv(); time.innerHTML = pad(Math.floor(n / 60)) + '<span class="hero__colon">:</span>' + pad(n % 60);
+        time.setAttribute('datetime', pad(Math.floor(n / 60)) + ':' + pad(n % 60)); place(n);
+      }, 15000);
+    })();
+    </script>
    </div>
   </section>
 

@@ -32,6 +32,13 @@
       setHour(b.getAttribute('data-hour'), true);
     });
   });
+  // полиця відкривається на тій самій годині, що й перший екран (удень — 12:00, увечері — 17:00, уночі й зранку — 7:00)
+  var h0 = d.getAttribute('data-shelf'), b0 = h0 && $('.hour[data-hour="' + h0 + '"]');
+  if (b0 && h0 !== '7') {
+    $$('.hour').forEach(function (x) { x.classList.remove('is-on'); x.setAttribute('aria-pressed', 'false'); });
+    b0.classList.add('is-on'); b0.setAttribute('aria-pressed', 'true');
+    setHour(h0, false);
+  }
 
   /* ---------- Відкласти: вибір з полиці ---------- */
   $$('[data-pick]').forEach(function (a) {
@@ -165,6 +172,10 @@
       x: function () { return isWide ? heroGeo().tx : 0; },
       filter: 'brightness(0.28)' }, 0)
     .to('.hero__copy', { y: -80, opacity: 0, ease: 'none', duration: 0.4 }, 0);
+  var filmSec = $('.film');
+  gsap.to(['.film__media .ai-tag', '.film__bar'], { opacity: 0, ease: 'none',
+    scrollTrigger: { trigger: filmSec, start: function () { return 'bottom bottom+=' + Math.round(0.08 * Math.max(0, filmSec.offsetHeight - window.innerHeight)); },
+      end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } });
   gsap.fromTo('.film__media', { scale: 1.15 }, {
     scale: 1, ease: 'none',
     scrollTrigger: { trigger: '.film', start: 'top bottom', end: 'top top', scrub: true }
@@ -214,6 +225,7 @@
      .fromTo('.sig__ear', { opacity: 0, scaleY: 1, svgOrigin: CX + ' ' + CY }, { opacity: 0.85, duration: 0.06 }, 0.58)
      .to('.sig__ear', { scaleY: 1.8, duration: 0.2 }, 0.58)
      .to(steps[1], { opacity: 0, duration: 0.04 }, 0.66)
+     .to('.ai-tag--stage', { opacity: 0, duration: 0.06 }, 0.74)
      // ранок розходиться колом з вушка
      .to('.sig__title', { opacity: 0, duration: 0.04 }, 0.79)
      .fromTo('.sig__flood', { opacity: 0, scale: 3, svgOrigin: '600 560' }, { opacity: 1, duration: 0.06, ease: 'power1.in' }, 0.785)
@@ -234,10 +246,27 @@
   });
 
   /* ---------- 3b. Полиця вечоріє: тло паперу → ніч, текст перефарбовується разом із тлом ---------- */
-  gsap.timeline({ scrollTrigger: { trigger: '.shelf', start: isWide ? 'bottom 100%' : 'bottom 140%', end: isWide ? 'bottom 30%' : 'bottom 60%', scrub: true } })
-    .fromTo(['.shelf', '.reserve'], { '--s-bg': '#f7f6f3', '--r-bg': '#f7f6f3' }, { '--s-bg': '#6b4a2e', '--r-bg': '#6b4a2e', duration: 0.5, ease: 'none' }, 0)
-    .to(['.shelf', '.reserve'], { '--s-bg': '#0e0d0c', '--r-bg': '#0e0d0c', duration: 0.5, ease: 'none' }, 0.5)
-    .fromTo('.shelf', { '--s-fg': '#0e0d0c', '--s-fg2': '#55504a' }, { '--s-fg': '#f7f6f3', '--s-fg2': '#e3ddd3', duration: 0.02, ease: 'none' }, 0.39);
+  // змішування в OKLCH (не sRGB): папір → глибокі теплі сутінки #2a1d14 → ніч, без каламутного коричневого посередині;
+  // відрізок коротший на чверть. Текст перефарбовується, коли світлість тла ≈ 0,56 (обидва кольори тексту ≈ 4,3:1)
+  var shelfEl = $('.shelf'), oklch = window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in oklch, #000 50%, #fff)');
+  var PAPER = '#f7f6f3', DUSK = '#2a1d14', NIGHT = '#0e0d0c', MID = 0.55, FLIP = 0.31;
+  function dusk(p) {
+    var c = p <= MID ? 'color-mix(in oklch, ' + DUSK + ' ' + (p / MID * 100).toFixed(2) + '%, ' + PAPER + ')'
+                     : 'color-mix(in oklch, ' + NIGHT + ' ' + ((p - MID) / (1 - MID) * 100).toFixed(2) + '%, ' + DUSK + ')';
+    shelfEl.style.setProperty('--s-bg', c); resEl.style.setProperty('--r-bg', c);
+    var light = p >= FLIP;
+    shelfEl.style.setProperty('--s-fg', light ? '#f7f6f3' : '#0e0d0c'); shelfEl.style.setProperty('--s-fg2', light ? '#e3ddd3' : '#55504a');
+  }
+  var duskRange = { trigger: '.shelf', start: isWide ? 'bottom 95%' : 'bottom 135%', end: isWide ? 'bottom 42%' : 'bottom 75%' };
+  if (oklch) {
+    var duskST = ScrollTrigger.create({ trigger: duskRange.trigger, start: duskRange.start, end: duskRange.end, onUpdate: function (st) { dusk(st.progress); }, onRefresh: function (st) { dusk(st.progress); } });
+    dusk(duskST.progress);
+  } else {
+    gsap.timeline({ scrollTrigger: { trigger: duskRange.trigger, start: duskRange.start, end: duskRange.end, scrub: true } })
+      .fromTo(['.shelf', '.reserve'], { '--s-bg': PAPER, '--r-bg': PAPER }, { '--s-bg': DUSK, '--r-bg': DUSK, duration: MID, ease: 'none' }, 0)
+      .to(['.shelf', '.reserve'], { '--s-bg': NIGHT, '--r-bg': NIGHT, duration: 1 - MID, ease: 'none' }, MID)
+      .fromTo('.shelf', { '--s-fg': '#0e0d0c', '--s-fg2': '#55504a' }, { '--s-fg': '#f7f6f3', '--s-fg2': '#e3ddd3', duration: 0.02, ease: 'none' }, FLIP);
+  }
 
   /* ---------- 1c. Розділи фільму: число, що виходить, гасне вгорі — на екрані завжди одне ---------- */
   document.querySelectorAll('.ch').forEach(function (ch) {
